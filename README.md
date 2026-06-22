@@ -1,10 +1,60 @@
-# 📊 Bovespa Data Batch Pipeline
+# 📊 Bovespa & Bitcoin Data Pipeline on AWS
 
-Pipeline de dados em lote para coleta e processamento de dados da Bovespa usando AWS (Lambda, Glue, S3 e CloudWatch).
+> Pipeline de dados **batch + streaming** na AWS, provisionado 100% via **Terraform modular (Infrastructure as Code)**, com Lambdas containerizados (Docker/ECR), catálogo e ETL no Glue, consulta serverless no Athena e ingestão em tempo real via Kinesis/Firehose.
+
+![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
+![AWS](https://img.shields.io/badge/Cloud-AWS-232F3E?logo=amazonaws&logoColor=white)
+![Lambda](https://img.shields.io/badge/Compute-Lambda-FF9900?logo=awslambda&logoColor=white)
+![Glue](https://img.shields.io/badge/ETL-Glue-blue)
+![Athena](https://img.shields.io/badge/Query-Athena-purple)
+![Kinesis](https://img.shields.io/badge/Streaming-Kinesis%20%2B%20Firehose-orange)
+![Docker](https://img.shields.io/badge/Container-Docker%2FECR-2496ED?logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+
+---
+
+## 🔍 Visão Geral
+
+Projeto de engenharia de dados que coleta, processa e disponibiliza dados financeiros da **B3/Bovespa** (lote) e de **criptomoedas** (streaming), demonstrando uma arquitetura cloud-native completa na AWS — da ingestão à camada de consulta analítica — totalmente reprodutível via código.
+
+O diferencial está na **infraestrutura como código**: toda a stack (S3, Glue, Lambda, Athena, Kinesis, Firehose, CloudWatch, EC2 e IAM) é declarada em **módulos Terraform reutilizáveis**, permitindo subir ou destruir o ambiente inteiro com um comando.
 
 ## 🏗️ Arquitetura
 
-![Arquitetura do Pipeline](assets/aqt.svg)
+![Arquitetura do Pipeline](assets/aqt.png)
+
+**Fluxo Batch (Bovespa):**
+1. **AWS Lambda** (containerizada via Docker/ECR) coleta os dados diários da Bovespa
+2. Dados brutos persistidos no **Amazon S3** (data lake)
+3. **AWS Glue** cataloga e executa o ETL (transformação e particionamento)
+4. **Amazon Athena** disponibiliza os dados para consulta SQL serverless
+5. **CloudWatch** agenda a execução diária e monitora as rotinas
+
+**Fluxo Streaming (cripto):**
+- Ingestão em tempo real com **Amazon Kinesis** → **Firehose** → **S3**, demonstrando o padrão de streaming na mesma base de infraestrutura.
+
+## 🛠️ Stack Técnica
+
+| Camada | Tecnologias |
+|---|---|
+| **IaC / Provisionamento** | Terraform (modular), `.tfvars`, S3 backend (remote state) |
+| **Ingestão** | AWS Lambda (Docker/ECR), Kinesis Data Streams, Kinesis Firehose |
+| **Armazenamento** | Amazon S3 (data lake) |
+| **Processamento / ETL** | AWS Glue (Catalog + Jobs), Python |
+| **Consulta** | Amazon Athena |
+| **Orquestração / Observabilidade** | CloudWatch (schedule + logs) |
+| **Segurança** | IAM (roles e políticas declaradas via Terraform) |
+
+## 🎯 Competências Demonstradas
+
+- **Infrastructure as Code** com Terraform modular e remote state em S3
+- Arquitetura de dados **serverless** na AWS (batch e streaming)
+- **Containerização** de funções Lambda com Docker + ECR
+- ETL e catalogação de dados com **AWS Glue**
+- Consulta analítica **serverless** com Athena
+- Gestão de **IAM, segurança e observabilidade** como código
+
+---
 
 ## 📋 Guia de Instalação e Execução (Passo a Passo)
 
@@ -51,7 +101,7 @@ export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output tex
 export LAMBDA_REPO_BITCOIN="lambda-bitcoin-libs" # Nome do repo ECR a ser criado
 export FUNCAO_LAMBDA_BITCOIN="bitcoin-backup-assync" # Nome da função lambda que será criada
 export LAMBDA_REPO_BOVESPA="lambda-libs" # Nome do repo ECR a ser criado
-export FUNCAO_LAMBDA_BOVESPA="daily-lambda-bovespa" # Nome da fição lambda que será criada
+export FUNCAO_LAMBDA_BOVESPA="daily-lambda-bovespa" # Nome da função lambda que será criada
 
 # Variáveis para o terraform
 export TF_VAR_create_new_role_daily_lambda_bovespa=
@@ -177,7 +227,7 @@ chmod 400 ~/.ssh/chave-ec2-stream.pem
 # Conectar à instância EC2
 ssh -i ~/.ssh/chave-ec2-stream.pem ec2-user@IP_PUBLICO_DA_INSTÂNCIA
 ```
-Obs: O IP público da instância aparece no final do resultao do comando `terraform apply` e também pode ser pego pelo console.
+Obs: O IP público da instância aparece no final do resultado do comando `terraform apply` e também pode ser pego pelo console.
 
 ## 📚 Links Úteis
 
